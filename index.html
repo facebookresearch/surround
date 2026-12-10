@@ -9,30 +9,50 @@
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<style>body{padding-left:0}main section.soon p{text-align:center;color:var(--muted);font-size:18px;margin:0}</style>
 </head>
 <body>
+
+<nav class="toc" aria-label="Contents">
+  <p class="toc-label">Contents</p>
+  <ol>
+    <li><a href="#top">Overview</a></li>
+    <li><a href="#results">360° video from sparse perspective images</a></li>
+    <li><a href="#method">Model overview</a></li>
+    <li><a href="#interactive">3DGS from 360° video</a></li>
+    <li><a href="#rollouts">Autoregressive rollouts</a></li>
+    <li><a href="#comparisons">Comparisons</a>
+      <ol><li><a class="sub" href="#cmp-nvs">Sparse-view NVS</a></li><li><a class="sub" href="#cmp-pano">Single panorama</a></li></ol></li>
+    <li><a href="#acknowledgements">Acknowledgements</a></li>
+    <li><a href="#citation">BibTeX</a></li>
+  </ol>
+</nav>
 
 <header class="hero" id="top">
   <h1 class="title"><span class="sc">Surround</span></h1>
   <p class="subtitle">Camera-Controllable 360° Video Generation<br>from Sparse Views via Persistent 3D Conditioning</p>
   <p class="authors">
-    <span class="au"><a href="https://kvuong2711.github.io/" target="_blank" rel="noopener">Khiem Vuong</a><sup>*</sup><img class="mk sh" src="assets/img/logos/cmu-shield.png" alt="" title="Carnegie Mellon University"><img class="mk m" src="assets/img/logos/meta-mark.png" alt="" title="Meta Reality Labs"></span>
-    <span class="au"><a href="https://nik-v9.github.io/" target="_blank" rel="noopener">Nikhil Keetha</a><img class="mk sh" src="assets/img/logos/cmu-shield.png" alt="" title="Carnegie Mellon University"><img class="mk m" src="assets/img/logos/meta-mark.png" alt="" title="Meta Reality Labs"></span>
-    <span class="au"><a href="https://demuc.de/" target="_blank" rel="noopener">Johannes Schönberger</a><img class="mk m" src="assets/img/logos/meta-mark.png" alt="" title="Meta Reality Labs"></span>
-    <span class="au"><a href="https://scholar.google.com/citations?user=f-4YHeMAAAAJ" target="_blank" rel="noopener">Lorenzo Bertoni</a><img class="mk m" src="assets/img/logos/meta-mark.png" alt="" title="Meta Reality Labs"></span>
-    <span class="au"><a href="https://richardt.name/" target="_blank" rel="noopener">Christian Richardt</a><img class="mk m" src="assets/img/logos/meta-mark.png" alt="" title="Meta Reality Labs"></span>
-    <span class="au"><a href="https://scholar.google.com/citations?user=484sccEAAAAJ" target="_blank" rel="noopener">Samuel Rota Bulò</a><img class="mk m" src="assets/img/logos/meta-mark.png" alt="" title="Meta Reality Labs"></span>
+    <span class="au"><a href="https://kvuong2711.github.io/" target="_blank" rel="noopener">Khiem Vuong</a><sup>*</sup><img class="mk sh" src="assets/img/logos/cmu-shield.png" alt="" title="Carnegie Mellon University"><img class="mk m" src="assets/img/logos/meta-mark.svg" onerror="this.onerror=null;this.src='assets/img/logos/meta-mark.png'" alt="" title="Meta Reality Labs"></span>
+    <span class="au"><a href="https://nik-v9.github.io/" target="_blank" rel="noopener">Nikhil Keetha</a><img class="mk sh" src="assets/img/logos/cmu-shield.png" alt="" title="Carnegie Mellon University"><img class="mk m" src="assets/img/logos/meta-mark.svg" onerror="this.onerror=null;this.src='assets/img/logos/meta-mark.png'" alt="" title="Meta Reality Labs"></span>
+    <span class="au"><a href="https://demuc.de/" target="_blank" rel="noopener">Johannes Schönberger</a><img class="mk m" src="assets/img/logos/meta-mark.svg" onerror="this.onerror=null;this.src='assets/img/logos/meta-mark.png'" alt="" title="Meta Reality Labs"></span>
+    <span class="au"><a href="https://scholar.google.com/citations?user=f-4YHeMAAAAJ" target="_blank" rel="noopener">Lorenzo Bertoni</a><img class="mk m" src="assets/img/logos/meta-mark.svg" onerror="this.onerror=null;this.src='assets/img/logos/meta-mark.png'" alt="" title="Meta Reality Labs"></span>
+    <span class="au"><a href="https://richardt.name/" target="_blank" rel="noopener">Christian Richardt</a><img class="mk m" src="assets/img/logos/meta-mark.svg" onerror="this.onerror=null;this.src='assets/img/logos/meta-mark.png'" alt="" title="Meta Reality Labs"></span>
+    <span class="au"><a href="https://scholar.google.com/citations?user=484sccEAAAAJ" target="_blank" rel="noopener">Samuel Rota Bulò</a><img class="mk m" src="assets/img/logos/meta-mark.svg" onerror="this.onerror=null;this.src='assets/img/logos/meta-mark.png'" alt="" title="Meta Reality Labs"></span>
     <span class="au"><a href="https://www.cs.cmu.edu/~deva/" target="_blank" rel="noopener">Deva Ramanan</a><img class="mk sh" src="assets/img/logos/cmu-shield.png" alt="" title="Carnegie Mellon University"></span>
     <span class="au"><a href="https://www.cs.cmu.edu/~srinivas/" target="_blank" rel="noopener">Srinivasa Narasimhan</a><img class="mk sh" src="assets/img/logos/cmu-shield.png" alt="" title="Carnegie Mellon University"></span>
-    <span class="au"><a href="https://scholar.google.com/citations?user=CxbDDRMAAAAJ" target="_blank" rel="noopener">Peter Kontschieder</a><img class="mk m" src="assets/img/logos/meta-mark.png" alt="" title="Meta Reality Labs"></span>
-    <span class="au"><a href="https://phogzone.com/" target="_blank" rel="noopener">Peter Hedman</a><img class="mk m" src="assets/img/logos/meta-mark.png" alt="" title="Meta Reality Labs"></span>
+    <span class="au"><a href="https://scholar.google.com/citations?user=CxbDDRMAAAAJ" target="_blank" rel="noopener">Peter Kontschieder</a><img class="mk m" src="assets/img/logos/meta-mark.svg" onerror="this.onerror=null;this.src='assets/img/logos/meta-mark.png'" alt="" title="Meta Reality Labs"></span>
+    <span class="au"><a href="https://phogzone.com/" target="_blank" rel="noopener">Peter Hedman</a><img class="mk m" src="assets/img/logos/meta-mark.svg" onerror="this.onerror=null;this.src='assets/img/logos/meta-mark.png'" alt="" title="Meta Reality Labs"></span>
   </p>
   <div class="logos">
-    <span class="lockup" title="Carnegie Mellon University"><img src="assets/img/logos/cmu-shield.png" alt="" class="logo-shield"><img src="assets/img/logos/cmu.png" alt="Carnegie Mellon University" class="logo-cmu"></span>
-    <img src="assets/img/logos/meta.png" alt="Meta" title="Meta Reality Labs" class="logo-meta">
+    <span class="lockup" title="Carnegie Mellon University"><img src="assets/img/logos/cmu-shield.png" alt="" class="logo-shield"><img src="assets/img/logos/cmu.svg" onerror="this.onerror=null;this.src='assets/img/logos/cmu.png'" alt="Carnegie Mellon University" class="logo-cmu"></span>
+    <img src="assets/img/logos/meta.svg" onerror="this.onerror=null;this.src='assets/img/logos/meta.png'" alt="Meta" title="Meta Reality Labs" class="logo-meta">
   </div>
   <p class="affil-note"><sup>*</sup>Work done during an internship at Meta</p>
+  <nav class="links">
+    <a class="btn" href="https://facebookresearch.github.io/surround/assets/surround.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.75h8.5L19.25 7.5v13.75H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.25 2.75V7.75h5M9 12h7M9 15.5h7M9 19h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Paper (PDF)</a>
+    <a class="btn" href="https://github.com/facebookresearch/surround" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Code (coming soon)</a>
+    <a class="btn" href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17.5c2.6-.6 3.9-2.4 3.9-5.3V7H4.5v5.2h2.1M13.5 17.5c2.6-.6 3.9-2.4 3.9-5.3V7h-3.9v5.2h2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>BibTeX</a>
+  </nav>
+
 </header>
 
 <main>
@@ -42,10 +62,340 @@
   by fine-tuning a video diffusion model conditioned on panoramic point-cloud renders for geometry/camera and on the input images for appearance.</p>
 </section>
 
-<section class="soon">
-  <p>Code, results and interactive demos coming soon.</p>
+<section class="teaser wide">
+  <div class="media frame16x9">
+    <video id="teaser-video" data-autoplay src="assets/video/teaser.mp4" poster="assets/video/teaser.jpg" controls autoplay muted loop playsinline preload="auto"></video>
+  </div>
+</section>
+
+<section id="results" class="wide">
+  <h2>360° Video From Sparse Perspective Images, Along Any Camera Path</h2>
+  <p class="lead">From one or more perspective photos, <span class="sc">Surround</span> generates a high-resolution (2880×1440) 360° video that follows a chosen camera path.</p>
+
+  <div id="explorer" class="explorer">
+    <div class="ex-top">
+      <button type="button" class="cbtn ex-prev" aria-label="Scroll the examples left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="ex-strip" role="listbox" aria-label="Scenes"></div>
+      <button type="button" class="cbtn ex-next" aria-label="Scroll the examples right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+    <div class="ex-stage">
+      <div class="ex-video">
+        <div class="ex-flat">
+          <video class="ex-main" muted playsinline loop preload="auto"></video>
+          <video class="ex-pip" muted playsinline loop preload="auto"></video>
+          <span class="ex-pip-label">Point-cloud render</span>
+        </div>
+        <div class="ex-pano" hidden></div>
+        <button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+        <div class="ex-loading" hidden><i></i></div>
+        <button class="ex-look" type="button" aria-pressed="false" title="Look around inside the 360° video with a perspective camera"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18" stroke="currentColor" stroke-width="1.8"/></svg><span>Perspective Viewer</span></button>
+        <p class="ex-hint" hidden>Drag to look around · scroll to zoom</p>
+      </div>
+      <div class="ex-3d">
+        <canvas aria-label="Point cloud with the input cameras and the camera path; drag to orbit"></canvas><span class="drag-hint" title="Drag to orbit"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg></span>
+        <div class="ex-legend"><span class="lg-in">Input views</span><span class="lg-path">Camera path</span></div>
+      </div>
+    </div>
+
+    <div class="ex-bar pbar">
+      <button class="ex-play pb-play" type="button" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button>
+      <input class="ex-scrub pb-scrub" type="range" min="0" max="160" value="0" step="1" aria-label="Frame">
+      <span class="pb-count"></span>
+    </div>
+
+    <div class="ex-info">
+      <div class="ex-inputs-wrap">
+        <h4 class="ex-title"></h4>
+        <div class="ex-inputs"></div>
+        <p class="src-credit" hidden></p>
+      </div>
+      <details class="ex-prompt"><summary>Text prompt</summary><p></p></details>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="wide">
+  <h2>Model Overview</h2>
+  <figure class="figure ovf" id="overview-fig">
+    <noscript><img src="assets/img/overview.jpg" alt="Overview of Surround: input views, 3D points and camera path, panoramic renders, the DiT with the view prefix, and the generated 360° video; below, distillation into a causal few-step student for streaming." loading="lazy"></noscript>
+  </figure>
+  <div class="method-text">
+    <p><b>360° point-cloud renders.</b> After feeding the input views into a feed-forward 3D model to obtain camera poses and a
+    point cloud, we render the point cloud into panoramas along the camera path, which serves as camera control as well as
+    conveying the rough geometry of the scene.</p>
+    <p><b>Input views as context.</b> The renders lack appearance detail, so we individually encode each image into the
+    “prefix” context of the model to provide the details as well as correct the point cloud errors from 3D reconstruction.</p>
+    <p><b>Streaming generation.</b> We distill the model into a few-step causal generator, with a fixed-size cache including
+    the text prompt, the view prefix, the first chunk and the previous chunk. It streams 1920×960 360° video at 6.8 FPS on a
+    single B200 GPU.</p>
+  </div>
+</section>
+
+<section id="interactive" class="wide">
+  <h2>From 360° Videos to 3D Gaussian Splatting</h2>
+  <p class="lead">From a few input images, <span class="sc">Surround</span> generates a 360° video, which we then reconstruct into a 3D Gaussian Splatting (3DGS) scene you can freely explore. <strong class="try"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg>Try them interactively below, right in your browser!</strong></p>
+  <div class="cmp" data-tabs>
+    <div class="cmp-tabs img-tabs"><button type="button" data-tab="ix_nyc"><img src="assets/splat/nyc_apartment_thumb.jpg" alt="" loading="lazy" decoding="async"><span>NYC (Zip-NeRF)</span><small>7 input images</small></button><button type="button" data-tab="ix_alameda"><img src="assets/splat/alameda_living_room_thumb.jpg" alt="" loading="lazy" decoding="async"><span>Alameda (Zip-NeRF)</span><small>8 input images</small></button><button type="button" data-tab="ix_strahov"><img src="assets/splat/strahov_thumb.jpg" alt="" loading="lazy" decoding="async"><span>Strahov Library, Prague</span><small>1 input image</small></button><button type="button" data-tab="ix_stanford"><img src="assets/splat/stanford_memorial_church_thumb.jpg" alt="" loading="lazy" decoding="async"><span>Memorial Church, Stanford</span><small>4 input images</small></button><button type="button" data-tab="ix_berlin"><img src="assets/splat/berlin_apartment_thumb.jpg" alt="" loading="lazy" decoding="async"><span>Berlin (Zip-NeRF)</span><small>8 input images</small></button><button type="button" data-tab="ix_ncma"><img src="assets/splat/ncma_gallery_thumb.jpg" alt="" loading="lazy" decoding="async"><span>North Carolina Museum of Art, Raleigh</span><small>1 input image</small></button></div>
+    <div data-panel="ix_nyc">
+      <div class="ix-top">
+        <div class="ix-side">
+          <div class="ix-in"><h5>Input images</h5><div class="ix-inputs"><a class="zoom" href="assets/scenes/nyc_apartment/in_0.jpg" target="_blank" rel="noopener"><img src="assets/scenes/nyc_apartment/in_0.jpg" alt="Input image 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/nyc_apartment/in_1.jpg" target="_blank" rel="noopener"><img src="assets/scenes/nyc_apartment/in_1.jpg" alt="Input image 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/nyc_apartment/in_2.jpg" target="_blank" rel="noopener"><img src="assets/scenes/nyc_apartment/in_2.jpg" alt="Input image 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/nyc_apartment/in_3.jpg" target="_blank" rel="noopener"><img src="assets/scenes/nyc_apartment/in_3.jpg" alt="Input image 4" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/nyc_apartment/in_4.jpg" target="_blank" rel="noopener"><img src="assets/scenes/nyc_apartment/in_4.jpg" alt="Input image 5" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/nyc_apartment/in_5.jpg" target="_blank" rel="noopener"><img src="assets/scenes/nyc_apartment/in_5.jpg" alt="Input image 6" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/nyc_apartment/in_6.jpg" target="_blank" rel="noopener"><img src="assets/scenes/nyc_apartment/in_6.jpg" alt="Input image 7" loading="lazy" decoding="async"></a></div><p class="src-credit">Source: <a href="https://jonbarron.info/zipnerf/" target="_blank" rel="noopener">Zip-NeRF</a></p></div>
+          <div class="ix-vid">
+            <h5>360° video generated by <span class="sc">Surround</span></h5>
+            <div class="cmp-video ix-video"><video data-autoplay src="assets/splat/nyc_apartment_360.mp4" data-poster="assets/splat/nyc_apartment_360.jpg" muted loop playsinline preload="none"></video><button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+            <div class="pbar ix-bar" data-frames="201" data-fps="15"><button type="button" class="pb-play" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button><input class="pb-scrub" type="range" min="0" max="200" value="0" step="1" aria-label="Frame"><span class="pb-count">Frame 1 of 201</span></div>
+          </div>
+        </div>
+        <div class="ix-gs">
+          <h5>Interactive 3DGS from the 360° video</h5>
+          <div class="splat" data-id="nyc_apartment" data-format="spz" data-bytes="14698907" data-spz-bytes="13965263" data-detail-bytes="733644" data-points="285277" data-speed="0.6" data-matrix="[0.3392554225287655, -0.0011843897871603101, -0.054442909874417036, 0.0, 0.0013365766698552426, 0.343594469215266, 0.0008539422804132091, 0.0, 0.054439386271039315, -0.001054929118352944, 0.3392564152332581, 0.0, -0.04970319199758097, -0.08617013423512082, 0.1205266828473196, 1.0]" data-view='{"yaw":2.938,"pitch":-0.06,"pos":[-0.303,0.14,0.553]}'>
+            <img class="splat-poster" src="assets/splat/nyc_apartment.jpg" alt="" loading="lazy" decoding="async">
+            <button class="splat-start" type="button"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg>Click to explore!</button>
+            <div class="splat-progress" hidden><i></i></div>
+            <p class="splat-status" hidden></p>
+            <p class="splat-hint" hidden>Use WASD or the arrow keys to move, Q/E to go down/up, Shift to go faster.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div data-panel="ix_alameda">
+      <div class="ix-top">
+        <div class="ix-side">
+          <div class="ix-in"><h5>Input images</h5><div class="ix-inputs"><a class="zoom" href="assets/scenes/alameda_living_room/in_0.jpg" target="_blank" rel="noopener"><img src="assets/scenes/alameda_living_room/in_0.jpg" alt="Input image 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/alameda_living_room/in_1.jpg" target="_blank" rel="noopener"><img src="assets/scenes/alameda_living_room/in_1.jpg" alt="Input image 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/alameda_living_room/in_2.jpg" target="_blank" rel="noopener"><img src="assets/scenes/alameda_living_room/in_2.jpg" alt="Input image 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/alameda_living_room/in_3.jpg" target="_blank" rel="noopener"><img src="assets/scenes/alameda_living_room/in_3.jpg" alt="Input image 4" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/alameda_living_room/in_4.jpg" target="_blank" rel="noopener"><img src="assets/scenes/alameda_living_room/in_4.jpg" alt="Input image 5" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/alameda_living_room/in_5.jpg" target="_blank" rel="noopener"><img src="assets/scenes/alameda_living_room/in_5.jpg" alt="Input image 6" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/alameda_living_room/in_6.jpg" target="_blank" rel="noopener"><img src="assets/scenes/alameda_living_room/in_6.jpg" alt="Input image 7" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/alameda_living_room/in_7.jpg" target="_blank" rel="noopener"><img src="assets/scenes/alameda_living_room/in_7.jpg" alt="Input image 8" loading="lazy" decoding="async"></a></div><p class="src-credit">Source: <a href="https://jonbarron.info/zipnerf/" target="_blank" rel="noopener">Zip-NeRF</a></p></div>
+          <div class="ix-vid">
+            <h5>360° video generated by <span class="sc">Surround</span></h5>
+            <div class="cmp-video ix-video"><video data-autoplay src="assets/scenes/alameda_living_room/out.mp4" data-poster="assets/scenes/alameda_living_room/poster.jpg" muted loop playsinline preload="none"></video><button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+            <div class="pbar ix-bar" data-frames="201" data-fps="15"><button type="button" class="pb-play" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button><input class="pb-scrub" type="range" min="0" max="200" value="0" step="1" aria-label="Frame"><span class="pb-count">Frame 1 of 201</span></div>
+          </div>
+        </div>
+        <div class="ix-gs">
+          <h5>Interactive 3DGS from the 360° video</h5>
+          <div class="splat" data-id="alameda_living_room" data-format="spz" data-bytes="12935279" data-spz-bytes="12267887" data-detail-bytes="667392" data-points="270844" data-speed="0.6" data-matrix="[-0.2048971370815379, -0.00060981431435393, -0.0833520735715367, 0.0, -0.0008931947754477575, 0.22120046500158674, 0.0005773322772158646, 0.0, 0.08334951856649185, 0.0008713414756635152, -0.20489723117980443, 0.0, 0.6218768075640269, -0.26758956796011024, 0.5445886217672518, 1.0]" data-view='{"yaw":0.539,"pitch":-0.212,"pos":[0.519,-0.418,0.082]}'>
+            <img class="splat-poster" src="assets/splat/alameda_living_room.jpg" alt="" loading="lazy" decoding="async">
+            <button class="splat-start" type="button"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg>Click to explore!</button>
+            <div class="splat-progress" hidden><i></i></div>
+            <p class="splat-status" hidden></p>
+            <p class="splat-hint" hidden>Use WASD or the arrow keys to move, Q/E to go down/up, Shift to go faster.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div data-panel="ix_strahov">
+      <div class="ix-top">
+        <div class="ix-side">
+          <div class="ix-in"><h5>Input images</h5><div class="ix-inputs one"><a class="zoom" href="assets/scenes/strahov/in_0.jpg" target="_blank" rel="noopener"><img src="assets/scenes/strahov/in_0.jpg" alt="Input image 1" loading="lazy" decoding="async"></a></div><p class="src-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Klosterbibliothek_Strahov_4.jpg" target="_blank" rel="noopener">Ricardalovesmonuments</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p></div>
+          <div class="ix-vid">
+            <h5>360° video generated by <span class="sc">Surround</span></h5>
+            <div class="cmp-video ix-video"><video data-autoplay src="assets/splat/strahov_360.mp4" data-poster="assets/splat/strahov_360.jpg" muted loop playsinline preload="none"></video><button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+            <div class="pbar ix-bar" data-frames="201" data-fps="15"><button type="button" class="pb-play" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button><input class="pb-scrub" type="range" min="0" max="200" value="0" step="1" aria-label="Frame"><span class="pb-count">Frame 1 of 201</span></div>
+          </div>
+        </div>
+        <div class="ix-gs">
+          <h5>Interactive 3DGS from the 360° video</h5>
+          <div class="splat" data-id="strahov" data-format="spz" data-bytes="16970918" data-spz-bytes="16235421" data-detail-bytes="735497" data-points="331129" data-speed="0.6" data-matrix="[0.28595945517353144, 0.006916109207327622, -0.18369309390984412, 0.0, -0.01887712753767161, 0.3390149608060263, -0.01662244643535744, 0.0, 0.18285141337344096, 0.024183033370571306, 0.28555969051008273, 0.0, -0.16972484671459345, -0.003414789515448203, 0.1255795033893162, 1.0]" data-view='{"yaw":0.615,"pitch":0.157,"pos":[-0.164,-0.071,0.418]}'>
+            <img class="splat-poster" src="assets/splat/strahov.jpg" alt="" loading="lazy" decoding="async">
+            <button class="splat-start" type="button"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg>Click to explore!</button>
+            <div class="splat-progress" hidden><i></i></div>
+            <p class="splat-status" hidden></p>
+            <p class="splat-hint" hidden>Use WASD or the arrow keys to move, Q/E to go down/up, Shift to go faster.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div data-panel="ix_stanford">
+      <div class="ix-top">
+        <div class="ix-side">
+          <div class="ix-in"><h5>Input images</h5><div class="ix-inputs"><a class="zoom" href="assets/scenes/stanford_memorial_church/in_0.jpg" target="_blank" rel="noopener"><img src="assets/scenes/stanford_memorial_church/in_0.jpg" alt="Input image 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/stanford_memorial_church/in_1.jpg" target="_blank" rel="noopener"><img src="assets/scenes/stanford_memorial_church/in_1.jpg" alt="Input image 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/stanford_memorial_church/in_2.jpg" target="_blank" rel="noopener"><img src="assets/scenes/stanford_memorial_church/in_2.jpg" alt="Input image 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/stanford_memorial_church/in_3.jpg" target="_blank" rel="noopener"><img src="assets/scenes/stanford_memorial_church/in_3.jpg" alt="Input image 4" loading="lazy" decoding="async"></a></div><p class="src-credit">Photos: King of Hearts (<a href="https://commons.wikimedia.org/wiki/File:Stanford_Memorial_Church_May_2011_HDR_2.jpg" target="_blank" rel="noopener">1</a>, <a href="https://commons.wikimedia.org/wiki/File:Stanford_Memorial_Church_May_2011_HDR_4.jpg" target="_blank" rel="noopener">2</a>, <a href="https://commons.wikimedia.org/wiki/File:Stanford_Memorial_Church_May_2011_HDR_3.jpg" target="_blank" rel="noopener">3</a>, <a href="https://commons.wikimedia.org/wiki/File:Stanford_Memorial_Church_May_2011_HDR_5.jpg" target="_blank" rel="noopener">4</a>), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p></div>
+          <div class="ix-vid">
+            <h5>360° video generated by <span class="sc">Surround</span></h5>
+            <div class="cmp-video ix-video"><video data-autoplay src="assets/splat/stanford_memorial_church_360.mp4" data-poster="assets/splat/stanford_memorial_church_360.jpg" muted loop playsinline preload="none"></video><button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+            <div class="pbar ix-bar" data-frames="201" data-fps="15"><button type="button" class="pb-play" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button><input class="pb-scrub" type="range" min="0" max="200" value="0" step="1" aria-label="Frame"><span class="pb-count">Frame 1 of 201</span></div>
+          </div>
+        </div>
+        <div class="ix-gs">
+          <h5>Interactive 3DGS from the 360° video</h5>
+          <div class="splat" data-id="stanford_memorial_church" data-format="spz" data-bytes="16963457" data-spz-bytes="16359656" data-detail-bytes="603801" data-points="361875" data-speed="0.6" data-matrix="[-0.11278219147708125, -0.005588426052330391, 0.2718703641859864, 0.0, -0.15673003842087932, 0.24185679151407524, -0.06004611226251877, 0.0, -0.22221705714222964, -0.16774567069081384, -0.09563219971470052, 0.0, 0.019371083698885905, -0.20259663034329495, 0.09295707049826935, 1.0]" data-view='{"yaw":-0.524,"pitch":0.015,"pos":[-0.004,-0.279,0.209]}'>
+            <img class="splat-poster" src="assets/splat/stanford_memorial_church.jpg" alt="" loading="lazy" decoding="async">
+            <button class="splat-start" type="button"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg>Click to explore!</button>
+            <div class="splat-progress" hidden><i></i></div>
+            <p class="splat-status" hidden></p>
+            <p class="splat-hint" hidden>Use WASD or the arrow keys to move, Q/E to go down/up, Shift to go faster.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div data-panel="ix_berlin">
+      <div class="ix-top">
+        <div class="ix-side">
+          <div class="ix-in"><h5>Input images</h5><div class="ix-inputs"><a class="zoom" href="assets/scenes/berlin_apartment/in_0.jpg" target="_blank" rel="noopener"><img src="assets/scenes/berlin_apartment/in_0.jpg" alt="Input image 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/berlin_apartment/in_1.jpg" target="_blank" rel="noopener"><img src="assets/scenes/berlin_apartment/in_1.jpg" alt="Input image 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/berlin_apartment/in_2.jpg" target="_blank" rel="noopener"><img src="assets/scenes/berlin_apartment/in_2.jpg" alt="Input image 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/berlin_apartment/in_3.jpg" target="_blank" rel="noopener"><img src="assets/scenes/berlin_apartment/in_3.jpg" alt="Input image 4" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/berlin_apartment/in_4.jpg" target="_blank" rel="noopener"><img src="assets/scenes/berlin_apartment/in_4.jpg" alt="Input image 5" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/berlin_apartment/in_5.jpg" target="_blank" rel="noopener"><img src="assets/scenes/berlin_apartment/in_5.jpg" alt="Input image 6" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/berlin_apartment/in_6.jpg" target="_blank" rel="noopener"><img src="assets/scenes/berlin_apartment/in_6.jpg" alt="Input image 7" loading="lazy" decoding="async"></a><a class="zoom" href="assets/scenes/berlin_apartment/in_7.jpg" target="_blank" rel="noopener"><img src="assets/scenes/berlin_apartment/in_7.jpg" alt="Input image 8" loading="lazy" decoding="async"></a></div><p class="src-credit">Source: <a href="https://jonbarron.info/zipnerf/" target="_blank" rel="noopener">Zip-NeRF</a></p></div>
+          <div class="ix-vid">
+            <h5>360° video generated by <span class="sc">Surround</span></h5>
+            <div class="cmp-video ix-video"><video data-autoplay src="assets/splat/berlin_apartment_360.mp4" data-poster="assets/splat/berlin_apartment_360.jpg" muted loop playsinline preload="none"></video><button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+            <div class="pbar ix-bar" data-frames="201" data-fps="15"><button type="button" class="pb-play" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button><input class="pb-scrub" type="range" min="0" max="200" value="0" step="1" aria-label="Frame"><span class="pb-count">Frame 1 of 201</span></div>
+          </div>
+        </div>
+        <div class="ix-gs">
+          <h5>Interactive 3DGS from the 360° video</h5>
+          <div class="splat" data-id="berlin_apartment" data-format="spz" data-bytes="10311282" data-spz-bytes="9923431" data-detail-bytes="387851" data-points="223261" data-speed="0.6" data-matrix="[0.06920231054922725, 0.0013912850712047649, 0.3289222666247712, 0.0, 0.18535492429386546, 0.2775078541711431, -0.040170833379718336, 0.0, -0.27172660008865857, 0.18965286219895638, 0.0563666533074295, 0.0, 0.2770576951879402, -0.009230407734005245, 0.1850092471200019, 1.0]" data-view='{"yaw":-4.476,"pitch":-0.35,"pos":[0.084,-0.026,0.251]}'>
+            <img class="splat-poster" src="assets/splat/berlin_apartment.jpg" alt="" loading="lazy" decoding="async">
+            <button class="splat-start" type="button"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg>Click to explore!</button>
+            <div class="splat-progress" hidden><i></i></div>
+            <p class="splat-status" hidden></p>
+            <p class="splat-hint" hidden>Use WASD or the arrow keys to move, Q/E to go down/up, Shift to go faster.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div data-panel="ix_ncma">
+      <div class="ix-top">
+        <div class="ix-side">
+          <div class="ix-in"><h5>Input images</h5><div class="ix-inputs one"><a class="zoom" href="assets/scenes/ncma_gallery/in_0.jpg" target="_blank" rel="noopener"><img src="assets/scenes/ncma_gallery/in_0.jpg" alt="Input image 1" loading="lazy" decoding="async"></a></div><p class="src-credit">Photo: <a href="https://www.flickr.com/photos/52919708@N00/5111366392" target="_blank" rel="noopener">Eric Orozco</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a></p></div>
+          <div class="ix-vid">
+            <h5>360° video generated by <span class="sc">Surround</span></h5>
+            <div class="cmp-video ix-video"><video data-autoplay src="assets/splat/ncma_gallery_360.mp4" data-poster="assets/splat/ncma_gallery_360.jpg" muted loop playsinline preload="none"></video><button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+            <div class="pbar ix-bar" data-frames="161" data-fps="15"><button type="button" class="pb-play" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button><input class="pb-scrub" type="range" min="0" max="160" value="0" step="1" aria-label="Frame"><span class="pb-count">Frame 1 of 161</span></div>
+          </div>
+        </div>
+        <div class="ix-gs">
+          <h5>Interactive 3DGS from the 360° video</h5>
+          <div class="splat" data-id="ncma_gallery" data-format="spz" data-bytes="12459045" data-spz-bytes="11990692" data-detail-bytes="468353" data-points="255249" data-speed="0.6" data-matrix="[0.3192959246793974, -0.016507488746633325, 0.1374017464327489, 0.0, 0.022495991033031633, 0.34710765998381793, -0.010574847155449657, 0.0, -0.1365491394880664, 0.018584935302527576, 0.3195474257590421, 0.0, 0.8837841850096666, 0.31021154643767934, 1.6835663973230626, 1.0]" data-view='{"yaw":-3.059,"pitch":-0.134,"pos":[0.936,0.193,2.26]}'>
+            <img class="splat-poster" src="assets/splat/ncma_gallery.jpg" alt="" loading="lazy" decoding="async">
+            <button class="splat-start" type="button"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg>Click to explore!</button>
+            <div class="splat-progress" hidden><i></i></div>
+            <p class="splat-status" hidden></p>
+            <p class="splat-hint" hidden>Use WASD or the arrow keys to move, Q/E to go down/up, Shift to go faster.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rollouts" class="wide">
+  <h2>Autoregressive Rollouts with Consistent Geometry</h2>
+  <p class="lead">The distilled autoregressive model generates long 360° videos chunk by chunk (~4× longer than the 81-frame training length), attending only to the input views, the first chunk and the previous chunk.
+  Despite this simple KV cache design, the videos stay consistent over long rollouts, thanks to generating the full 360° view.</p>
+  <div class="cmp" data-tabs>
+    <div class="cmp-tabs img-tabs"><button type="button" data-tab="plaza"><img src="assets/rollouts/plaza_thumb.jpg" alt="" loading="lazy" decoding="async"><span>Plaza (DL3DV)</span><small>6 input images · 361 frames</small></button><button type="button" data-tab="courtyard"><img src="assets/rollouts/courtyard_thumb.jpg" alt="" loading="lazy" decoding="async"><span>Courtyard (DL3DV)</span><small>6 input images · 389 frames</small></button><button type="button" data-tab="loop"><img src="assets/rollouts/loop_thumb.jpg" alt="" loading="lazy" decoding="async"><span>Bedroom (ScanNet++)</span><small>2 input images · 249 frames</small></button></div>
+    <div data-panel="plaza">
+      <div class="ex-stage">
+        <div class="ex-video"><video class="ex-main" data-autoplay src="assets/rollouts/rollout_plaza.mp4" data-poster="assets/rollouts/rollout_plaza.jpg" muted loop playsinline preload="none"></video><button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+        <div class="ex-3d ix-3d" data-scene="rollout_plaza"><canvas aria-label="Point cloud with the input cameras and the camera path; drag to orbit"></canvas><span class="drag-hint" title="Drag to orbit"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg></span><div class="ex-legend"><span class="lg-in">Input views</span><span class="lg-path">Camera path</span></div></div>
+      </div>
+      <div class="pbar" data-frames="361" data-fps="16"><button type="button" class="pb-play" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button><input class="pb-scrub" type="range" min="0" max="360" value="0" step="1" aria-label="Frame"><span class="pb-count">Frame 1 of 361</span></div>
+      <div class="ex-info"><div class="ex-inputs-wrap"><h4 class="ex-title">Plaza (DL3DV)<small>6 input images</small></h4><div class="ex-inputs"><a class="zoom" href="assets/rollouts/inputs/plaza_0.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/plaza_0.jpg" alt="Input image 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/plaza_1.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/plaza_1.jpg" alt="Input image 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/plaza_2.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/plaza_2.jpg" alt="Input image 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/plaza_3.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/plaza_3.jpg" alt="Input image 4" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/plaza_4.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/plaza_4.jpg" alt="Input image 5" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/plaza_5.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/plaza_5.jpg" alt="Input image 6" loading="lazy" decoding="async"></a></div><p class="src-credit">Source: <a href="https://dl3dv-10k.github.io/DL3DV-10K/" target="_blank" rel="noopener">DL3DV-10K</a></p></div></div>
+    </div>
+    <div data-panel="courtyard">
+      <div class="ex-stage">
+        <div class="ex-video"><video class="ex-main" data-autoplay src="assets/rollouts/rollout_courtyard.mp4" data-poster="assets/rollouts/rollout_courtyard.jpg" muted loop playsinline preload="none"></video><button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+        <div class="ex-3d ix-3d" data-scene="rollout_courtyard"><canvas aria-label="Point cloud with the input cameras and the camera path; drag to orbit"></canvas><span class="drag-hint" title="Drag to orbit"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg></span><div class="ex-legend"><span class="lg-in">Input views</span><span class="lg-path">Camera path</span></div></div>
+      </div>
+      <div class="pbar" data-frames="389" data-fps="16"><button type="button" class="pb-play" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button><input class="pb-scrub" type="range" min="0" max="388" value="0" step="1" aria-label="Frame"><span class="pb-count">Frame 1 of 389</span></div>
+      <div class="ex-info"><div class="ex-inputs-wrap"><h4 class="ex-title">Courtyard (DL3DV)<small>6 input images</small></h4><div class="ex-inputs"><a class="zoom" href="assets/rollouts/inputs/courtyard_0.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/courtyard_0.jpg" alt="Input image 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/courtyard_1.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/courtyard_1.jpg" alt="Input image 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/courtyard_2.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/courtyard_2.jpg" alt="Input image 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/courtyard_3.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/courtyard_3.jpg" alt="Input image 4" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/courtyard_4.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/courtyard_4.jpg" alt="Input image 5" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/courtyard_5.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/courtyard_5.jpg" alt="Input image 6" loading="lazy" decoding="async"></a></div><p class="src-credit">Source: <a href="https://dl3dv-10k.github.io/DL3DV-10K/" target="_blank" rel="noopener">DL3DV-10K</a></p></div></div>
+    </div>
+    <div data-panel="loop">
+      <div class="ex-stage">
+        <div class="ex-video"><video class="ex-main" data-autoplay src="assets/rollouts/rollout_loop.mp4" data-poster="assets/rollouts/rollout_loop.jpg" muted loop playsinline preload="none"></video><button type="button" class="vid-zoom" aria-label="Enlarge the video" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+        <div class="ex-3d ix-3d" data-scene="rollout_loop"><canvas aria-label="Point cloud with the input cameras and the camera path; drag to orbit"></canvas><span class="drag-hint" title="Drag to orbit"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V4.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.2a1.5 1.5 0 0 1 3 0V12.5M18 12a1.5 1.5 0 0 1 3 0v3a6.5 6.5 0 0 1-6.5 6.5h-1.3a6.5 6.5 0 0 1-4.9-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15"/></svg></span><div class="ex-legend"><span class="lg-in">Input views</span><span class="lg-path">Camera path</span></div></div>
+      </div>
+      <div class="pbar" data-frames="249" data-fps="15"><button type="button" class="pb-play" aria-label="Pause"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3.5 1.5v11l9-5.5z"/></svg></button><input class="pb-scrub" type="range" min="0" max="248" value="0" step="1" aria-label="Frame"><span class="pb-count">Frame 1 of 249</span></div>
+      <div class="ex-info"><div class="ex-inputs-wrap"><h4 class="ex-title">Bedroom (ScanNet++)<small>2 input images</small></h4><div class="ex-inputs"><a class="zoom" href="assets/rollouts/inputs/loop_0.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/loop_0.jpg" alt="Input image 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/rollouts/inputs/loop_1.jpg" target="_blank" rel="noopener"><img src="assets/rollouts/inputs/loop_1.jpg" alt="Input image 2" loading="lazy" decoding="async"></a></div><p class="src-credit">Source: <a href="https://kaldir.vc.in.tum.de/scannetpp/" target="_blank" rel="noopener">ScanNet++</a></p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="comparisons" class="wide">
+  <h2>Comparison with Baselines</h2>
+  <h3 id="cmp-nvs">Perspective novel-view synthesis from sparse images</h3>
+  <p class="lead">Perspective methods see only a narrow field of view, so they often hallucinate objects or lose the scene layout when the camera turns away from the input views.
+  <span class="sc">Surround</span> generates the whole 360° field of view and stays consistent with the input views.</p>
+  <div class="cmp" data-tabs>
+    <div class="cmp-tabs"><button type="button" data-tab="scannetpp_7831862f02">ScanNet++</button><button type="button" data-tab="replica_room2">Replica</button><button type="button" data-tab="sekai2_building0792">Sekai2</button></div>
+      <div data-panel="scannetpp_7831862f02" class="cmp-flat">
+        <div class="cmp-inputs-row"><h5>Input views</h5><a class="zoom" href="assets/compare/nvs_scannetpp_7831862f02_in_0.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_scannetpp_7831862f02_in_0.jpg" alt="Input view 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_scannetpp_7831862f02_in_1.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_scannetpp_7831862f02_in_1.jpg" alt="Input view 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_scannetpp_7831862f02_in_2.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_scannetpp_7831862f02_in_2.jpg" alt="Input view 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_scannetpp_7831862f02_in_3.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_scannetpp_7831862f02_in_3.jpg" alt="Input view 4" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_scannetpp_7831862f02_in_4.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_scannetpp_7831862f02_in_4.jpg" alt="Input view 5" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_scannetpp_7831862f02_in_5.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_scannetpp_7831862f02_in_5.jpg" alt="Input view 6" loading="lazy" decoding="async"></a></div>
+        <div class="cmp-labels" style="grid-template-columns:repeat(4,1fr)"><span class="">AnyRecon</span><span class="">ArtiFixer</span><span class="ours"><span class=sc>Surround</span> (Ours)</span><span class="">Ground truth</span></div>
+        <div class="cmp-video"><video data-autoplay src="assets/compare/nvs_scannetpp_7831862f02.mp4" data-poster="assets/compare/nvs_scannetpp_7831862f02.jpg" muted loop playsinline preload="none"></video></div>
+        <div class="cmp-360">
+          <h5>Full 360° output of <span class="sc">Surround</span> along the same path</h5>
+          <div class="cmp-video"><video data-follow src="assets/compare/nvs_scannetpp_7831862f02_360.mp4" data-poster="assets/compare/nvs_scannetpp_7831862f02_360.jpg" muted loop playsinline preload="none"></video></div>
+        </div>
+      </div>
+      <div data-panel="replica_room2" class="cmp-flat">
+        <div class="cmp-inputs-row"><h5>Input views</h5><a class="zoom" href="assets/compare/nvs_replica_room2_in_0.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_replica_room2_in_0.jpg" alt="Input view 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_replica_room2_in_1.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_replica_room2_in_1.jpg" alt="Input view 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_replica_room2_in_2.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_replica_room2_in_2.jpg" alt="Input view 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_replica_room2_in_3.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_replica_room2_in_3.jpg" alt="Input view 4" loading="lazy" decoding="async"></a></div>
+        <div class="cmp-labels" style="grid-template-columns:repeat(4,1fr)"><span class="">AnyRecon</span><span class="">ArtiFixer</span><span class="ours"><span class=sc>Surround</span> (Ours)</span><span class="">Ground truth</span></div>
+        <div class="cmp-video"><video data-autoplay src="assets/compare/nvs_replica_room2.mp4" data-poster="assets/compare/nvs_replica_room2.jpg" muted loop playsinline preload="none"></video></div>
+        <div class="cmp-360">
+          <h5>Full 360° output of <span class="sc">Surround</span> along the same path</h5>
+          <div class="cmp-video"><video data-follow src="assets/compare/nvs_replica_room2_360.mp4" data-poster="assets/compare/nvs_replica_room2_360.jpg" muted loop playsinline preload="none"></video></div>
+        </div>
+      </div>
+      <div data-panel="sekai2_building0792" class="cmp-flat">
+        <div class="cmp-inputs-row"><h5>Input views</h5><a class="zoom" href="assets/compare/nvs_sekai2_building0792_in_0.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_sekai2_building0792_in_0.jpg" alt="Input view 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_sekai2_building0792_in_1.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_sekai2_building0792_in_1.jpg" alt="Input view 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_sekai2_building0792_in_2.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_sekai2_building0792_in_2.jpg" alt="Input view 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/nvs_sekai2_building0792_in_3.jpg" target="_blank" rel="noopener"><img src="assets/compare/nvs_sekai2_building0792_in_3.jpg" alt="Input view 4" loading="lazy" decoding="async"></a></div>
+        <div class="cmp-labels" style="grid-template-columns:repeat(4,1fr)"><span class="">AnyRecon</span><span class="">ArtiFixer</span><span class="ours"><span class=sc>Surround</span> (Ours)</span><span class="">Ground truth</span></div>
+        <div class="cmp-video"><video data-autoplay src="assets/compare/nvs_sekai2_building0792.mp4" data-poster="assets/compare/nvs_sekai2_building0792.jpg" muted loop playsinline preload="none"></video></div>
+        <div class="cmp-360">
+          <h5>Full 360° output of <span class="sc">Surround</span> along the same path</h5>
+          <div class="cmp-video"><video data-follow src="assets/compare/nvs_sekai2_building0792_360.mp4" data-poster="assets/compare/nvs_sekai2_building0792_360.jpg" muted loop playsinline preload="none"></video></div>
+        </div>
+      </div>
+  </div>
+
+  <h3 id="cmp-pano">360° video from a single panorama</h3>
+  <p class="lead">Existing 360° video models must start the camera path at the input panorama (<em>on-path</em>).
+  When the path does not pass through it (<em>off-path</em>), Matrix-3D starts from an incomplete render and carries its holes into the video.
+  <span class="sc">Surround</span> also sees the cube faces of the panorama as input views, so it recovers the scene where the render is wrong or missing.</p>
+  <div class="cmp" data-tabs>
+    <div class="cmp-tabs"><button type="button" data-tab="onpath">On-path</button><button type="button" data-tab="offpath">Off-path</button></div>
+      <div data-panel="onpath">
+        <div class="cmp-row">
+          <div class="cmp-inputs cmp-inputs-2x3"><h5>Input panorama (cube faces)</h5><a class="zoom" href="assets/compare/pano_onpath_face_0.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_onpath_face_0.jpg" alt="Cube face 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_onpath_face_1.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_onpath_face_1.jpg" alt="Cube face 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_onpath_face_2.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_onpath_face_2.jpg" alt="Cube face 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_onpath_face_3.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_onpath_face_3.jpg" alt="Cube face 4" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_onpath_face_4.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_onpath_face_4.jpg" alt="Cube face 5" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_onpath_face_5.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_onpath_face_5.jpg" alt="Cube face 6" loading="lazy" decoding="async"></a></div>
+          <div class="cmp-video grid2x2"><video data-autoplay src="assets/compare/pano_onpath.mp4" data-poster="assets/compare/pano_onpath.jpg" muted loop playsinline preload="none"></video><span class="tag" style="left:calc(0.000% + 8px);top:calc(0.000% + 8px)">Point-cloud render</span><span class="tag" style="left:calc(33.380% + 8px);top:calc(0.000% + 8px)">OmniRoam</span><span class="tag" style="left:calc(66.759% + 8px);top:calc(0.000% + 8px)">PanoWorld</span><span class="tag" style="left:calc(0.000% + 8px);top:calc(50.207% + 8px)">Matrix-3D</span><span class="tag ours" style="left:calc(33.380% + 8px);top:calc(50.207% + 8px)"><span class="sc">Surround</span></span><span class="tag" style="left:calc(66.759% + 8px);top:calc(50.207% + 8px)">Ground truth</span></div>
+        </div>
+      </div>
+      <div data-panel="offpath">
+        <div class="cmp-row">
+          <div class="cmp-inputs cmp-inputs-2x3"><h5>Input panorama (cube faces)</h5><a class="zoom" href="assets/compare/pano_offpath_face_0.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_offpath_face_0.jpg" alt="Cube face 1" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_offpath_face_1.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_offpath_face_1.jpg" alt="Cube face 2" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_offpath_face_2.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_offpath_face_2.jpg" alt="Cube face 3" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_offpath_face_3.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_offpath_face_3.jpg" alt="Cube face 4" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_offpath_face_4.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_offpath_face_4.jpg" alt="Cube face 5" loading="lazy" decoding="async"></a><a class="zoom" href="assets/compare/pano_offpath_face_5.jpg" target="_blank" rel="noopener"><img src="assets/compare/pano_offpath_face_5.jpg" alt="Cube face 6" loading="lazy" decoding="async"></a></div>
+          <div class="cmp-video grid2x2"><video data-autoplay src="assets/compare/pano_offpath.mp4" data-poster="assets/compare/pano_offpath.jpg" muted loop playsinline preload="none"></video><span class="tag" style="left:calc(0.000% + 8px);top:calc(0.000% + 8px)">Point-cloud render</span><span class="tag" style="left:calc(50.104% + 8px);top:calc(0.000% + 8px)">Matrix-3D</span><span class="tag ours" style="left:calc(0.000% + 8px);top:calc(50.207% + 8px)"><span class="sc">Surround</span></span><span class="tag" style="left:calc(50.104% + 8px);top:calc(50.207% + 8px)">Ground truth</span></div>
+        </div>
+      </div>
+  </div>
+
+</section>
+
+<section id="acknowledgements" class="wide">
+  <h2>Acknowledgements</h2>
+  <p class="ack">We are grateful to Ethan Weber and Duncan Zauss for the foundation and infrastructure this work is built on. We also thank Jonathon Luiten, Jensen (Jinghao) Zhou, Michael Zollhöfer, Binbin Huang, Wonjoon Jin and Balamurugan Thambiraja for helpful discussions and support at different stages of the project.</p>
+</section>
+
+<section id="citation" class="wide">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button type="button" class="btn btn-copy">Copy</button>
+    <pre><code>@misc{vuong2026surround,
+  title  = {{Surround}: Camera-Controllable 360° Video Generation
+            from Sparse Views via Persistent {3D} Conditioning},
+  author = {Vuong, Khiem and Keetha, Nikhil and Sch{\"o}nberger, Johannes
+            and Bertoni, Lorenzo and Richardt, Christian and Rota Bul{\`o}, Samuel
+            and Ramanan, Deva and Narasimhan, Srinivasa
+            and Kontschieder, Peter and Hedman, Peter},
+  year   = {2026}
+}</code></pre>
+  </div>
 </section>
 
 </main>
+
+<footer>
+  <p>Surround &middot; Copyright &copy; 2026 Meta Platforms, Inc. &middot;
+  <a href="https://opensource.fb.com/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Use</a> &middot;
+  <a href="https://opensource.fb.com/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
+</footer>
+
+<script src="assets/js/three.min.js"></script>
+<script src="assets/js/OrbitControls.js"></script>
+<script src="assets/data/scenes.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/overview-fig.js"></script>
 </body>
 </html>
