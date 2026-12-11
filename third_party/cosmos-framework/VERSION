@@ -1,0 +1,5 @@
+upstream: git@github.com:NVIDIA/cosmos-framework.git
+commit: 692c410583a2e1271cdc355ffe2ffe574c2ae625
+commit_date: 2026-07-15T07:37:22Z
+author_date: 2026-07-15T15:37:22+08:00
+subject: Release 2026-07-14 (i4 b66cfd81) (#109)

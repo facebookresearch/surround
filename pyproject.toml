@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "surround"
+version = "0.1.0"
+description = "Surround: camera-controllable 360° video generation from sparse views via persistent 3D conditioning"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "LicenseRef-FAIR-Noncommercial-Research"
+license-files = ["LICENSE"]
+# Install PyTorch and its attention kernels first (requirements/cu130.txt or cu128.txt), and the Cosmos
+# framework from third_party/cosmos-framework alongside this package. The versions below are the ones the
+# released checkpoints were validated with.
+dependencies = [
+  "cosmos-framework",
+  "accelerate==1.10.1",
+  "av==15.1.0",  # 14.4.0 has no prebuilt wheels; 15.1 bundles the same FFmpeg 7 series
+  "diffusers==0.36.0",
+  "einops==0.8.2",
+  "huggingface_hub==0.35.3",
+  "hydra-core==1.3.2",
+  "numpy",
+  "peft==0.17.1",
+  "pillow==13.0.0",
+  "pydantic==2.12.4",
+  "pyyaml",
+  "safetensors==0.7.0",
+  "transformers==4.57.1",
+  "tyro==1.0.3",
+  "typing-extensions",
+  # Imported by the Cosmos framework when it loads, also for inference.
+  "boto3",
+  "iopath==0.1.10",
+  "multi-storage-client==0.44.0",
+  "pandas",
+  "qwen-vl-utils==0.0.14",
+  "wandb",
+]
+
+[project.optional-dependencies]
+# Reconstructing input images with MapAnything and rendering the point cloud, as in the demo.
+# These versions reproduce the renders the models were trained on exactly.
+tools = [
+  "mapanything @ git+https://github.com/facebookresearch/map-anything.git@3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+  "opencv-python-headless==4.10.0.84",
+  "pyrender==0.1.45",
+]
+
+[project.urls]
+Homepage = "https://facebookresearch.github.io/surround/"
+Repository = "https://github.com/facebookresearch/surround"
+
+[tool.setuptools.packages.find]
+include = ["surround*"]
