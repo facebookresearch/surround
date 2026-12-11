@@ -25,6 +25,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+# Expandable segments cut CUDA memory fragmentation, which lets the 1440p checkpoints fit on 96 GB GPUs; they change
+# how memory is allocated, not the results. Set before PyTorch initialises CUDA; an explicit setting wins.
+os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
+
 from surround.inference.checkpoint_contract import point_cloud_config
 from surround.tools.validate_inference_outputs import validate_outputs
 

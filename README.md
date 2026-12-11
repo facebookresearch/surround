@@ -43,6 +43,8 @@ appearance.
 ## Installation
 
 ```bash
+git clone https://github.com/facebookresearch/surround.git
+cd surround
 micromamba create -n surround -c conda-forge python=3.13 ffmpeg -y
 micromamba activate surround
 python -m pip install -r requirements/cu130.txt    # PyTorch 2.10 for CUDA 13.0; requirements/cu128.txt for CUDA 12.8
@@ -67,11 +69,13 @@ weights (`model.safetensors`) and their configuration (`config.json`):
 | [`surround-ar-960`](https://huggingface.co/facebook/surround/tree/main/surround-ar-960) | 1920×960 | 4 steps, autoregressive |
 | [`surround-ar-1440`](https://huggingface.co/facebook/surround/tree/main/surround-ar-1440) | 2880×1440 | 4 steps, autoregressive |
 
-Download a checkpoint:
+Download a checkpoint (the Quick Start uses `surround-bidir-1440`):
 
 ```bash
-hf download facebook/surround --include "surround-bidir-960/*" --local-dir checkpoints
+hf download facebook/surround --include "surround-bidir-1440/*" --local-dir checkpoints
 ```
+
+The 1440p checkpoints need about 96 GB of GPU memory for an 81-frame clip; on smaller GPUs, use the 960p ones.
 
 ---
 
@@ -87,12 +91,24 @@ python -m surround.tools.point_cloud_from_images --images demo/nyc_living/images
 # Render the point cloud along the camera path and generate the video:
 python -m surround.generate --images demo/nyc_living/images --points work/cloud.npz \
     --path demo/nyc_living/path.json --prompt demo/nyc_living/prompt.txt \
-    --checkpoint checkpoints/surround-bidir-960 --output outputs/demo
+    --checkpoint checkpoints/surround-bidir-1440 --output outputs/demo
 ```
 
-The video is written to `outputs/demo/seed1/vision.mp4`, next to the point-cloud render the model was conditioned on
-(`render.mp4`). Samples vary with `--seed`; pass `--render outputs/demo/render.mp4` instead of `--points` and `--path`
-to try another seed without rendering again. All four checkpoints work the same way.
+<!-- Quick Start video: drag quickstart_nyc_side.mp4 onto this line in the GitHub editor -->
+
+The point cloud rendered along the camera path (left) is written to `outputs/demo/render.mp4`, and the generated
+video (right) to `outputs/demo/seed1/vision.mp4`. Samples vary with `--seed`; pass `--render outputs/demo/render.mp4`
+instead of `--points` and `--path` to try another seed without rendering again.
+
+To use the 960p checkpoint instead, download it and generate from the same render:
+
+```bash
+hf download facebook/surround --include "surround-bidir-960/*" --local-dir checkpoints
+python -m surround.generate --images demo/nyc_living/images --render outputs/demo/render.mp4 \
+    --prompt demo/nyc_living/prompt.txt --checkpoint checkpoints/surround-bidir-960 --output outputs/demo_960
+```
+
+All four checkpoints work the same way.
 
 For your own scene, pass your input images, a prompt describing the scene and a camera path. Camera paths
 (`path.json`) hold a frame rate (`fps`) and camera-to-world matrices (`camera_to_world`) in OpenCV axes (+X right,

@@ -7,7 +7,7 @@ generate:
 python -m surround.tools.point_cloud_from_images --images my_scene/images --output work/my_scene/cloud.npz
 python -m surround.generate --images my_scene/images --points work/my_scene/cloud.npz \
     --path my_scene/path.json --prompt my_scene/prompt.txt \
-    --checkpoint checkpoints/surround-bidir-960 --output outputs/my_scene
+    --checkpoint checkpoints/surround-bidir-1440 --output outputs/my_scene
 ```
 
 ## Input Images
@@ -65,7 +65,7 @@ reuse the render:
 
 ```bash
 python -m surround.generate --images my_scene/images --render outputs/my_scene/render.mp4 \
-    --prompt my_scene/prompt.txt --checkpoint checkpoints/surround-bidir-960 --output outputs/my_scene --seed 2
+    --prompt my_scene/prompt.txt --checkpoint checkpoints/surround-bidir-1440 --output outputs/my_scene --seed 2
 ```
 
 Each seed gets its own folder, `outputs/my_scene/seed2/vision.mp4` here. `surround-bidir-1440` needs about 96 GB of
@@ -81,7 +81,7 @@ python -m surround.tools.render_point_cloud --points cloud.npz --path path.json 
 python -m surround.tools.make_request --render render.mp4 --images my_scene/images \
     --prompt my_scene/prompt.txt --model bidir --output request.jsonl
 python -m surround.inference.cli -i request.jsonl -o outputs \
-    --checkpoint-path checkpoints/surround-bidir-960 --config-file checkpoints/surround-bidir-960/config.json \
+    --checkpoint-path checkpoints/surround-bidir-1440 --config-file checkpoints/surround-bidir-1440/config.json \
     --parallelism-preset latency --max-num-seqs 1 --no-guardrails --no-use-torch-compile --no-use-ema-weights
 ```
 
