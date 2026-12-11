@@ -94,7 +94,7 @@ python -m surround.generate --images demo/nyc_living/images --points work/cloud.
     --checkpoint checkpoints/surround-bidir-1440 --output outputs/demo
 ```
 
-<!-- Quick Start video: drag quickstart_nyc_side.mp4 onto this line in the GitHub editor -->
+https://github.com/user-attachments/assets/07264ae8-8db4-484e-9d26-03a851fa3dfd
 
 The point cloud rendered along the camera path (left) is written to `outputs/demo/render.mp4`, and the generated
 video (right) to `outputs/demo/seed1/vision.mp4`. Samples vary with `--seed`; pass `--render outputs/demo/render.mp4`
