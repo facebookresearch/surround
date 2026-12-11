@@ -2,7 +2,7 @@
 # cu128 group of third_party/cosmos-framework/pyproject.toml. Install this before Surround itself.
 --extra-index-url https://download.pytorch.org/whl/cu128
 --extra-index-url https://nvidia-cosmos.github.io/cosmos-dependencies/v1.5.0
-torch==2.10.0+cu128
+torch==2.13.0
 torchvision==0.25.0+cu128
 # MapAnything (the tools extra) needs torchaudio; this pins the build matching this PyTorch.
 torchaudio==2.10.0+cu128
