@@ -7,7 +7,7 @@ name = "surround"
 version = "0.1.0"
 description = "Surround: camera-controllable 360° video generation from sparse views via persistent 3D conditioning"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<3.14"
 license = "LicenseRef-FAIR-Noncommercial-Research"
 license-files = ["LICENSE"]
 # Install PyTorch and its attention kernels first (requirements/cu130.txt or cu128.txt), and the Cosmos

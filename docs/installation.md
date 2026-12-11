@@ -25,9 +25,11 @@ Python packages are pinned to the versions the released checkpoints were validat
 | `requirements/cu128.txt` | 12.8 | 2.10.0 |
 
 Both files install prebuilt attention kernels from NVIDIA's
-[cosmos-dependencies](https://github.com/nvidia-cosmos/cosmos-dependencies) index: FlashAttention 2 (Ampere and
-newer), FlashAttention 3 (Hopper) and NATTEN (Blackwell). Surround picks the fastest one your GPU supports. The
-prebuilt kernels exist for Python 3.13 on x86_64, which is why the environment uses Python 3.13.
+[cosmos-dependencies](https://github.com/nvidia-cosmos/cosmos-dependencies) index, and Surround needs them:
+FlashAttention 2 (Ampere and newer) and FlashAttention 3 (Hopper) on x86_64, and NATTEN, which Blackwell GPUs use and
+which is the fallback on the others. Surround picks the fastest one your GPU supports; the cuDNN attention backend
+stays off, since it needs a newer cuDNN than PyTorch 2.10 ships. The prebuilt kernels exist only for Python 3.13,
+which is why the environment uses Python 3.13.
 
 ## Hugging Face Access
 
