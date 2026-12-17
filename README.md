@@ -5,6 +5,7 @@
 
 <h3>Camera-Controllable 360° Video Generation from Sparse Views via Persistent 3D Conditioning</h3>
 
+<a href="https://arxiv.org/abs/2612.22924"><img src="https://img.shields.io/badge/arXiv-2612.22924-b31b1b?logo=arxiv&logoColor=white" alt="arXiv"></a>
 <a href="https://facebookresearch.github.io/surround/assets/surround.pdf"><img src="https://img.shields.io/badge/Paper-PDF-b31b1b" alt="Paper (PDF)"></a>
 <a href="https://facebookresearch.github.io/surround/"><img src="https://img.shields.io/badge/Project_Page-Surround-007ec6" alt="Project Page"></a>
 <a href="https://huggingface.co/facebook/surround"><img src="https://img.shields.io/badge/Hugging_Face-Weights-orange?logo=huggingface" alt="Hugging Face Weights"></a>
@@ -135,12 +136,15 @@ Noncommercial Research License as their headers state. See [LICENSE](LICENSE).
 
 ```bibtex
 @misc{vuong2026surround,
-  title  = {{Surround}: Camera-Controllable 360° Video Generation
-            from Sparse Views via Persistent {3D} Conditioning},
-  author = {Vuong, Khiem and Keetha, Nikhil and Sch{\"o}nberger, Johannes
-            and Bertoni, Lorenzo and Richardt, Christian and Rota Bul{\`o}, Samuel
-            and Ramanan, Deva and Narasimhan, Srinivasa
-            and Kontschieder, Peter and Hedman, Peter},
-  year   = {2026}
+  title         = {{Surround}: Camera-Controllable 360° Video Generation
+                   from Sparse Views via Persistent {3D} Conditioning},
+  author        = {Vuong, Khiem and Keetha, Nikhil and Sch{\"o}nberger, Johannes
+                   and Bertoni, Lorenzo and Richardt, Christian and Rota Bul{\`o}, Samuel
+                   and Ramanan, Deva and Narasimhan, Srinivasa
+                   and Kontschieder, Peter and Hedman, Peter},
+  year          = {2026},
+  eprint        = {2612.22924},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
 }
 ```
