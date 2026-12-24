@@ -17,9 +17,12 @@ encoded, and generated targets decoded, with the seam wrapped (``erp_circular_va
 
 from __future__ import annotations
 
+import json
 import math
+import os
 from collections.abc import Mapping, Sequence
 from itertools import accumulate
+from pathlib import Path
 from typing import Any, TYPE_CHECKING
 
 import torch
@@ -327,12 +330,28 @@ class PointCloudOmniMoTModel(OmniMoTModel):
 
     @torch.no_grad()
     def decode(self, latent: torch.Tensor) -> torch.Tensor:
-        if not self._circular_erp:
-            return super().decode(latent)
-        _require_equirectangular(latent, "circular decoding")
-        return decode_circular(
-            super().decode, latent, self.tokenizer_vision_gen.spatial_compression_factor
-        )
+        from surround.inference_optimizations.metrics import measure
+
+        metadata = None
+        with measure("decode"):
+            if os.environ.get("SURROUND_WIDTH_ONLY") == "1":
+                from surround.inference_optimizations.decode import decode_viewport
+
+                video, metadata = decode_viewport(self, latent)
+            elif self._circular_erp:
+                _require_equirectangular(latent, "circular decoding")
+                video = decode_circular(
+                    super().decode, latent, self.tokenizer_vision_gen.spatial_compression_factor
+                )
+            else:
+                video = super().decode(latent)
+        if metadata is not None:
+            path = os.environ.get("SURROUND_VIEWPORT_METADATA")
+            if path:
+                destination = Path(path)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_text(json.dumps(metadata, indent=2) + "\n")
+        return video
 
 
 def _require_equirectangular(x: torch.Tensor, use: str) -> None:
@@ -341,3 +360,4 @@ def _require_equirectangular(x: torch.Tensor, use: str) -> None:
         raise ValueError(
             f"{use} expects a 2:1 equirectangular canvas, got {tuple(x.shape)}"
         )
+
